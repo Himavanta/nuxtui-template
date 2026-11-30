@@ -31,18 +31,18 @@ Vite+ 的完整文档本地也有一份：`node_modules/vite-plus/docs`。
 
 ## 技术栈
 
-| 领域          | 选型                                         | 说明                                                                    |
-| ------------- | -------------------------------------------- | ----------------------------------------------------------------------- |
-| 构建 / 工具链 | **Vite+**（`vp`）                            | 统一 CLI，注意 `vp <cmd>` 是内置命令，`vp run <script>` 才是 npm script |
-| 框架          | Vue 3.5 + `<script setup lang="ts">`         | 不写 Options API                                                        |
-| 类型          | TypeScript 6                                 | `vue-tsc -b` 做类型检查                                                 |
-| UI            | Nuxt UI 4                                    | 组件自动导入，前缀 `U`                                                  |
-| 样式          | Tailwind CSS 4 + SCSS Modules                | 规则见「样式规范」                                                      |
-| 图标          | Tabler，经 Iconify（`@iconify-json/tabler`） | 统一写 `i-tabler-xxx`                                                   |
-| 路由          | Vue Router 5，**手写路由表**                 | 不用文件约定式路由                                                      |
-| 状态          | Pinia，setup 语法                            |                                                                         |
-| 请求          | ky，封装在 `src/api`                         | 业务代码不直接 import ky                                                |
-| 格式化 / Lint | Oxfmt + Oxlint（`vp check`）                 |                                                                         |
+| 领域          | 选型                                 | 说明                                                                    |
+| ------------- | ------------------------------------ | ----------------------------------------------------------------------- |
+| 构建 / 工具链 | **Vite+**（`vp`）                    | 统一 CLI，注意 `vp <cmd>` 是内置命令，`vp run <script>` 才是 npm script |
+| 框架          | Vue 3.5 + `<script setup lang="ts">` | 不写 Options API                                                        |
+| 类型          | TypeScript 6                         | `vue-tsc -b` 做类型检查                                                 |
+| UI            | Nuxt UI 4                            | 组件自动导入，前缀 `U`                                                  |
+| 样式          | Tailwind CSS 4 + SCSS Modules        | 规则见「样式规范」                                                      |
+| 图标          | `@tabler/icons-vue`                  | 只 import 组件，不写 `i-xxx` 字符串                                     |
+| 路由          | Vue Router 5，**手写路由表**         | 不用文件约定式路由                                                      |
+| 状态          | Pinia，setup 语法                    |                                                                         |
+| 请求          | ky，封装在 `src/api`                 | 业务代码不直接 import ky                                                |
+| 格式化 / Lint | Oxfmt + Oxlint（`vp check`）         |                                                                         |
 
 ## 目录职责
 
@@ -162,15 +162,44 @@ src/
 
 ## 图标
 
-统一使用 Nuxt UI 的 `UIcon` 或组件的 `icon` 属性，图标名一律 `i-tabler-xxx`：
+**图标只用 `@tabler/icons-vue` 组件，不用 `i-xxx` 字符串。**
 
 ```vue
-<UIcon name="i-tabler-home" class="size-5" />
-<UButton icon="i-tabler-plus">新建</UButton>
+<script setup lang="ts">
+import { IconHome, IconPlus } from '@tabler/icons-vue'
+</script>
+
+<template>
+  <IconHome class="size-5" />
+  <UButton :icon="IconPlus" icon-only />
+</template>
 ```
 
-不要 `import { IconHome } from '@tabler/icons-vue'`——`@tabler/icons-vue` 仅保留给确实需要直接拿组件（且无法用 Iconify）的场景，默认不用。
-找图标去 https://icones.js.org（或 Iconify 的 tabler 集合）。
+Nuxt UI 组件的 `icon` / `leading-icon` / `trailing-icon` 都接受组件，不需要传字符串
+（`UIcon` 内部判断：非字符串直接当组件渲染）。
+
+- 尺寸：`size` prop 或 Tailwind 类（`size-5`）
+- 颜色：跟随 `currentColor`，用 `text-*` 类或 CSS 控制
+- 描边：`stroke` / `stroke-width` prop，默认 2
+- 无障碍标题：`title` prop
+- 找图标名去 https://tabler.io/icons 或读 https://tabler.io/llms.txt
+
+### 两套图标，各管一边
+
+| 用途                 | 来源                        | 打包方式                        |
+| -------------------- | --------------------------- | ------------------------------- |
+| 业务代码里的图标     | `@tabler/icons-vue` 组件    | `import`，随构建 tree-shake     |
+| Nuxt UI 组件内部图标 | `i-lucide-*` 字符串（默认） | `@iconify-json/lucide` 自动内联 |
+
+**不要**把业务图标写成 `i-tabler-xxx` 字符串。字符串会走 Iconify 运行时解析，
+项目没装 `@iconify-json/tabler`，离线下渲染不出来。用组件则天然随构建打包。
+
+**也不要**手工把 Nuxt UI 的默认图标映射成 tabler。Nuxt UI 文档明确写了：
+装了 `@iconify-json/lucide` 后，它自己的图标会**自动**内联进产物，无需配置。
+手工映射表会在 Nuxt UI 升级、默认图标变更时失效，属于自找维护负担。
+
+`@iconify-json/lucide` 的版本跟着 Nuxt UI 的默认图标集走，升级 Nuxt UI 时
+留意一下它是否需要同步升级即可。
 
 ## 命令
 

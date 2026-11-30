@@ -10,7 +10,7 @@
       </nav>
 
       <UButton
-        :icon="isDark ? 'i-tabler-sun' : 'i-tabler-moon'"
+        :icon="isDark ? IconSun : IconMoon"
         variant="ghost"
         color="neutral"
         aria-label="切换深浅色主题"
@@ -21,6 +21,7 @@
 </template>
 
 <script setup lang="ts">
+import { IconMoon, IconSun } from '@tabler/icons-vue'
 import { useColorMode } from '@vueuse/core'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'

@@ -14,8 +14,9 @@
     "build": "vue-tsc -b && vp build"
   },
   "dependencies": {
-    "@iconify-json/tabler": "^1.2.46",
+    "@iconify-json/lucide": "^1.2.161",
     "@nuxt/ui": "^4.12.2",
+    "@tabler/icons-vue": "^3.53.0",
     "@vueuse/core": "^15.0.0",
     "ky": "^2.2.0",
     "pinia": "^4.1.0",
@@ -23,7 +24,6 @@
     "vue-router": "^5.5.1"
   },
   "devDependencies": {
-    "@tabler/icons-vue": "^3.52.0",
     "@types/node": "^26.6.6",
     "@vitejs/plugin-vue": "^6.0.11",
     "@vue/tsconfig": "^0.9.1",

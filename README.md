@@ -56,8 +56,12 @@ Nuxt UI / Oxc / Tabler）。用 Claude Code、Codex、Cursor 等工具时无需�
 
 - **路由手写**：不用 `vue-router/vite` 的文件约定式路由。页面少、需要 AI 生成时，
   显式路由表更可控，不会出现「建了页面忘记注册」。
-- **图标走 Iconify**：统一 `i-tabler-xxx`，由 `@iconify-json/tabler` 本地提供图标数据，
-  支持 Nuxt UI 各处 `icon` 属性。`@tabler/icons-vue` 仅作备用。
+- **业务图标用组件**：统一 `import { IconXxx } from '@tabler/icons-vue'`，随构建 tree-shake，
+  无运行时请求。不写 `i-tabler-xxx` 字符串——那会走 Iconify 运行时去查数据，
+  而项目没装 `@iconify-json/tabler`。
+- **UI 库内部图标不手工映射**：Nuxt UI 组件自带的图标（下拉箭头、关闭、loading）默认是
+  `i-lucide-*`。装上 `@iconify-json/lucide` 后，这些图标由 Nuxt UI 自动内联进产物，
+  无需配置。手工映射成 tabler 会导致 Nuxt UI 升级后映射表失效。
 - **ky 封装在 `src/api`**：`client.ts` 提供泛型方法、统一超时/重试/token 注入，
   `error.ts` 把 ky 的各类错误归一成 `ApiError`。
 - **样式双轨**：Tailwind 工具类做原子布局，SCSS Modules 做有语义的组件样式，两者不混写。

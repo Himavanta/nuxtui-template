@@ -15,10 +15,10 @@
             v-model="keyword"
             class="max-w-xs"
             placeholder="搜索用户"
-            icon="i-tabler-search"
+            :icon="IconSearch"
             @keyup.enter="fetchUsers"
           />
-          <UButton :loading="loading" icon="i-tabler-refresh" @click="fetchUsers">刷新</UButton>
+          <UButton :loading="loading" :icon="IconRefresh" @click="fetchUsers">刷新</UButton>
         </div>
       </template>
 
@@ -34,6 +34,7 @@
 
 <script setup lang="ts">
 import { useToast } from '@nuxt/ui/composables/useToast'
+import { IconAlertCircle, IconRefresh, IconSearch } from '@tabler/icons-vue'
 import { computed, onMounted, ref } from 'vue'
 
 import { normalizeError } from '@/api/error'
@@ -63,7 +64,7 @@ async function fetchUsers(): Promise<void> {
     toast.add({
       title: normalizeError(error).message,
       color: 'error',
-      icon: 'i-tabler-alert-circle'
+      icon: IconAlertCircle
     })
   } finally {
     loading.value = false
